@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korea-welfare-diff.p.rapidapi.com/schemas/changes-response.json",
+  "title": "Korea Welfare & Tax Diff API — GET /v1/changes response",
+  "description": "Prototype response schema for the Welfare Diff RapidAPI product (planned, not yet published). Every change carries before → after values, an effective date, a status, official source URLs and the date the fact was last verified.",
+  "type": "object",
+  "required": [
+    "meta",
+    "changes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "generated_at",
+        "verified_at",
+        "language",
+        "count",
+        "source_policy",
+        "disclaimer"
+      ],
+      "properties": {
+        "generated_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Time the response was generated."
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date",
+          "description": "Date the dataset was last checked against official sources."
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "ko",
+            "en"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of changes returned."
+        },
+        "next_deadline": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "days_left": {
+              "type": "integer"
+            }
+          }
+        },
+        "source_policy": {
+          "type": "string",
+          "examples": [
+            "official publications only; every change carries a source URL and a verified date"
+          ]
+        },
+        "disclaimer": {
+          "type": "string"
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/change"
+      }
+    }
+  },
+  "$defs": {
+    "localized": {
+      "type": "object",
+      "required": [
+        "ko",
+        "en"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ko": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "required": [
+        "id",
+        "category",
+        "status",
+        "effective_date",
+        "verified_at",
+        "title",
+        "summary",
+        "what_changed",
+        "sources"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "tax",
+            "housing",
+            "senior"
+          ],
+          "description": "Primary category; see tags for all categories."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "tax",
+              "housing",
+              "senior"
+            ]
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "pending"
+          ],
+          "description": "confirmed = enacted/decided; pending = awaiting promulgation or a legislative vote."
+        },
+        "effective_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "deadline": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "description": "Application or eligibility deadline, when one exists."
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "days_until_effective": {
+          "type": "integer"
+        },
+        "title": {
+          "$ref": "#/$defs/localized"
+        },
+        "summary": {
+          "$ref": "#/$defs/localized"
+        },
+        "what_changed": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "field",
+              "before",
+              "after"
+            ],
+            "properties": {
+              "field": {
+                "$ref": "#/$defs/localized"
+              },
+              "before": {
+                "type": "string"
+              },
+              "after": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "url",
+              "published"
+            ],
+            "properties": {
+              "title": {
+                "$ref": "#/$defs/localized"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "published": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "meta": {
+        "generated_at": "2026-12-25T09:00:00+09:00",
+        "verified_at": "2026-12-25",
+        "language": "en",
+        "count": 2,
+        "next_deadline": {
+          "id": "marriage-tax-credit-sunset",
+          "date": "2026-12-31",
+          "days_left": 6
+        },
+        "source_policy": "official publications only; every change carries a source URL and a verified date",
+        "disclaimer": "Informational summary. Official guidance prevails. Not affiliated with any government agency."
+      },
+      "changes": [
+        {
+          "id": "eitc-2027",
+          "category": "tax",
+          "tags": [
+            "tax"
+          ],
+          "status": "confirmed",
+          "effective_date": "2027-01-01",
+          "deadline": null,
+          "verified_at": "2026-12-25",
+          "days_until_effective": 7,
+          "title": {
+            "ko": "2027년 근로장려금 — 기준·최대액 모두 인상",
+            "en": "2027 Earned Income Tax Credit — higher limits, higher maximums"
+          },
+          "summary": {
+            "ko": "2027년에 번 소득부터 단독 2,600만·홑벌이 3,700만·맞벌이 5,200만 원 미만, 최대 180만·310만·360만 원.",
+            "en": "For income earned in 2027: limits rise to ₩26m (single), ₩37m (single earner) and ₩52m (dual income), with maximum credits of ₩1.8m / ₩3.1m / ₩3.6m."
+          },
+          "what_changed": [
+            {
+              "field": {
+                "ko": "단독가구 소득기준",
+                "en": "Single household income limit"
+              },
+              "before": "2,200만 원 미만",
+              "after": "under ₩26m"
+            },
+            {
+              "field": {
+                "ko": "홑벌이 소득기준",
+                "en": "Single-earner couple limit"
+              },
+              "before": "3,200만 원 미만",
+              "after": "under ₩37m"
+            },
+            {
+              "field": {
+                "ko": "맞벌이 소득기준",
+                "en": "Dual-income couple limit"
+              },
+              "before": "4,400만 원 미만",
+              "after": "under ₩52m"
+            },
+            {
+              "field": {
+                "ko": "최대 지급액 (단독·홑벌이·맞벌이)",
+                "en": "Maximum credit (single · single earner · dual)"
+              },
+              "before": "165만·285만·330만 원",
+              "after": "₩1.8m · ₩3.1m · ₩3.6m"
+            }
+          ],
+          "sources": [
+            {
+              "title": {
+                "ko": "조세특례제한법 [시행 2027.1.1.] [법률 제22152호, 2026.12.22.] 제100조의3·부칙 제61조",
+                "en": "Restriction of Special Taxation Act (Act No. 22152, promulgated 22 Dec 2026) Art. 100-3, Addenda Art. 61"
+              },
+              "url": "https://www.law.go.kr/",
+              "published": "2026-12-22"
+            },
+            {
+              "title": {
+                "ko": "국세청 보도참고자료 (2026-12-17) · 근로장려금 신청자격 안내",
+                "en": "National Tax Service press note (17 Dec 2026) and EITC eligibility guidance"
+              },
+              "url": "https://www.nts.go.kr/",
+              "published": "2026-12-17"
+            },
+            {
+              "title": {
+                "ko": "재정경제부 보도참고자료 (2026-12-03)",
+                "en": "Ministry of Economy and Finance press note (3 Dec 2026)"
+              },
+              "url": "https://www.moef.go.kr/",
+              "published": "2026-12-03"
+            }
+          ]
+        },
+        {
+          "id": "rent-tax-credit-2027",
+          "category": "tax",
+          "tags": [
+            "tax",
+            "housing"
+          ],
+          "status": "confirmed",
+          "effective_date": "2027-01-01",
+          "deadline": null,
+          "verified_at": "2026-12-25",
+          "days_until_effective": 7,
+          "title": {
+            "ko": "월세 세액공제 — 한도 1,400만 원, 청년은 17%",
+            "en": "Rent tax credit — cap up to ₩14m, 17% for young workers"
+          },
+          "summary": {
+            "ko": "2027년 1월 1일 이후 내는 월세부터 연 공제 한도가 1,000만 원에서 1,400만 원으로 늘고, 청년은 소득이 높아도 17%를 받습니다.",
+            "en": "For rent paid on or after 1 Jan 2027, the annual credit cap rises from ₩10m to ₩14m, and young workers get 17% even at higher salaries."
+          },
+          "what_changed": [
+            {
+              "field": {
+                "ko": "연간 월세 공제 한도",
+                "en": "Annual rent credit cap"
+              },
+              "before": "1,000만 원",
+              "after": "₩14m"
+            },
+            {
+              "field": {
+                "ko": "청년 근로자 공제율 (2027~2029년 지급분)",
+                "en": "Rate for young workers (rent paid 2027–2029)"
+              },
+              "before": "총급여 5,500만 원 이하만 17%",
+              "after": "17% also above ₩55m up to ₩80m total salary"
+            },
+            {
+              "field": {
+                "ko": "최대 공제액 (소득세)",
+                "en": "Maximum credit (income tax)"
+              },
+              "before": "170만 원 (17% × 1,000만 원)",
+              "after": "₩2.38m (17% × ₩14m) · ₩2.1m at 15%"
+            }
+          ],
+          "sources": [
+            {
+              "title": {
+                "ko": "조세특례제한법 [시행 2027.1.1.] [법률 제22152호, 2026.12.22.] 제95조의2·부칙 제55조",
+                "en": "Restriction of Special Taxation Act (Act No. 22152) Art. 95-2, Addenda Art. 55"
+              },
+              "url": "https://www.law.go.kr/",
+              "published": "2026-12-22"
+            },
+            {
+              "title": {
+                "ko": "국세청 「월세액·주택자금 공제의 이해」",
+                "en": "National Tax Service — guidance on rent and housing deductions"
+              },
+              "url": "https://www.nts.go.kr/",
+              "published": "2026-12-25"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
